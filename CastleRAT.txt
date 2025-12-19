@@ -1,0 +1,25 @@
+rule CastleRAT_Minimal_IOCs_V1
+{
+  meta:
+    description = "Detects CastleRAT based on 1 high-confidence IOC from each category"
+    author = "Sahil"
+    family = "CastleRAT"
+    confidence = "High"
+
+  strings:
+    // Category 1: Network IOC (C2 Endpoint)
+    $c2_ip = "144.208.126.50" ascii
+
+    // Category 2: Behavior IOC (Low-Level Keylogger Hook)
+    $hook = "WH_KEYBOARD_LL" ascii wide
+
+    // Category 3: External Lookup IOC
+    $ext_lookup = "ip-api.com" ascii
+
+    // Category 4: Persistence / Local Folder IOC
+    $local_folder = "\\HmmMaybeOne4" ascii wide
+
+  condition:
+    uint16(0) == 0x5a4d and
+    any of ($c2_ip, $hook, $ext_lookup, $local_folder)
+}

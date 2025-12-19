@@ -1,0 +1,31 @@
+rule ResolverRAT_Defense_Evasion_V1 {
+  meta:
+    description = "Signature for ResolverRAT focused on targeting Microsoft Defender, AMSI evasion, and unique TCP protocol."
+    author = "Sahil"
+    family = "ResolverRAT"
+    confidence = "High"
+
+  strings:
+    // IOC 1: Defense Evasion Target
+    $s_defender_path = "Microsoft\\Windows Defender\\platform" wide ascii
+    
+    // IOC 2: Network Artifact
+    $s_c2_port = "80" ascii 
+
+    // IOC 3: Network Artifact (Protocol clue, useful for memory scans)
+    $s_protocol_clue = "sent without HTTP header" ascii 
+    
+    // IOC 4: Unique ID/Mutex
+    $s_unique_id = "0d3b44ba-dd0b-4942-880b-4267f183ce7c" wide ascii
+
+    // IOC 5: Anti-AV API Call
+    $s_amsi_scan = "AmsiScanBuffer" ascii
+
+    // IOC 6: Cryptography API Call
+    $s_crypt_import = "CryptImportKey" ascii
+
+  condition:
+    uint16(0) == 0x5a4d and
+
+    2 of ($s_defender_path, $s_c2_port, $s_protocol_clue, $s_unique_id, $s_amsi_scan, $s_crypt_import)
+}

@@ -1,0 +1,29 @@
+rule BitRAT_Service_Evasion_V1 {
+  meta:
+    description = "Original high-confidence signature for BitRAT."
+    author = "Sahil"
+    family = "BitRAT"
+    confidence = "High"
+
+  strings:
+    // IOC 1: Evasion Target (Windows Defender Service Name)
+    $s_defender = "WinDefend" wide ascii
+    
+    // IOC 2: Evasion Target (Windows Firewall Service Name)
+    $s_firewall = "MpsSvc" wide ascii
+    
+    // IOC 3: Decoy Persistence/Service Name (Windows Update service name)
+    $s_update_svc = "wuauserv" wide ascii
+
+    // IOC 4: Low-Level Service API (Function necessary to modify defenses)
+    $s_api_service_open = "OpenServiceW" ascii 
+
+    // IOC 5: Network Artifact (Unique C2 hostname)
+    $s_c2_host = "getterlong.hopto.org" ascii
+
+
+  condition:
+    uint16(0) == 0x5a4d and
+    
+    1 of ($s_defender, $s_firewall, $s_update_svc, $s_api_service_open, $s_c2_host)
+}

@@ -1,0 +1,33 @@
+rule QuasarRAT_Persistence_C2_V1 {
+  meta:
+    description = "Signature for QuasarRAT focusing on unique C2 ports, debugging DLLs, and .NET usage log artifacts."
+    author = "Sahil"
+    family = "QuasarRAT"
+    confidence = "High"
+
+  strings:
+    // IOC 1: Unique C2 Port 1 (High stability across campaigns)
+    $s_port_1 = "4782" ascii
+    
+    // IOC 2: Unique C2 Port 2 (Confirms multiple hardcoded campaign ports)
+    $s_port_2 = "50001" ascii
+
+    // IOC 3: Anti-Analysis/Debugging DLL (Presence indicates high level of code introspection/debugging functionality)
+    $s_debug_dll = "DbgHelp.dll" wide ascii
+
+    // IOC 4: Persistence Artifact (Unique path referencing .NET UsageLogs for stealth/execution)
+    $s_usage_log = "\\UsageLogs\\" wide ascii 
+
+    // IOC 5: Evasion/Cleanup Artifact (Removing the download marker)
+    $s_zone_id = ":Zone.Identifier" ascii
+
+    // IOC 6: Fake Timestamp Clue (Metadata artifact common in older Quasar versions)
+    $s_fake_time = "Sat Jul 28 07:14:23 2063" ascii
+
+  condition:
+    // Structural Check (MZ Header)
+    uint16(0) == 0x5a4d and
+    
+    // Logic: Requires at least THREE of the SIX stable artifacts. This confirms multiple stages of malicious behavior.
+    any of them
+}

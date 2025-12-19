@@ -1,0 +1,32 @@
+rule Darkvision_RAT_Cryptography_V2 {
+  meta:
+    description = "Updated signature for Darkvision RAT"
+    author = "Sahil"
+    family = "Darkvision_RAT"
+    confidence = "LOW (High FP Risk - Use for Hunting Only)"
+
+  strings:
+    // IOC 1: Cryptography/Exfiltration Marker (Existing high-value IOC)
+    $s_rsa_end = "-----END RSA PRIVATE KEY-----" ascii
+    
+    // IOC 2: Low-Level IPC/Evasion API Call (Existing high-value IOC)
+    $s_ipc_port = "NtRequestWaitReplyPort" ascii
+
+    // IOC 3: COM/OLE Abuse API (New high-value indicator)
+    $s_com_obj = "CoCreateInstance" ascii
+
+    // IOC 4: Script Host Artifact (Indicates the initial loading mechanism)
+    $s_script_host = "Windows Script Host" wide ascii
+
+    // IOC 5: Process Injection Target (Common target for hollowing)
+    $s_svchost = "svchost.exe" wide ascii
+
+    // IOC 6: Placeholder/FTP Exfil Marker (Existing, less critical)
+    $s_ftp_email = "ftp@example.com" ascii
+
+
+  condition:
+    uint16(0) == 0x5a4d and
+  
+    any of them
+}

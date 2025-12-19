@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+# Sahil RAT IOC Detector - FINAL FIXED VERSION FOR YOUR YARA API
+
+import yara
+import os
+
+# ============================================================
+# EMBEDDED YARA RULES
+# ============================================================
+
+YARA_RULES = r"""
+rule AgentTeslaRAT {
+  meta:
+    description = "Detects AgentTesla"
+    author = "Sahil"
+  strings:
+    $s1 = "CryptDecrypt"
+    $s2 = "NtQuerySystemInformation"
+    $s3 = "\\INetCookies\\"
+    $s4 = "wmiprvse.exe"
+  condition:
+    uint16(0) == 0x5a4d and any of them
+}
+
+rule Imminent_RAT_Process_Abuse_V1 {
+  strings:
+    $s1 = "v4.0.30319\\MSBuild.exe"
+    $s2 = "wargvan.duckdns.org"
+    $s3 = "4785"
+    $s4 = "Realtek Service Host"
+    $s5 = "GetCommandLineA"
+  condition:
+    uint16(0) == 0x5a4d and any of them
+}
+
+rule BitRAT_Service_Evasion_V1 {
+  strings:
+    $s1 = "WinDefend"
+    $s2 = "MpsSvc"
+    $s3 = "wuauserv"
+    $s4 = "OpenServiceW"
+    $s5 = "getterlong.hopto.org"
+  condition:
+    uint16(0) == 0x5a4d and 1 of them
+}
+
+rule XenoRAT_Persistence_Checkin_V1 {
+  strings:
+    $s1 = "Xeno-RAT TCP Check-In"
+    $s2 = "taskschd.dll"
+    $s3 = "schemas.microsoft.com/windows/2004/02/mit/task"
+    $s4 = "8080"
+  condition:
+    uint16(0) == 0x5a4d and any of them
+}
+
+rule ResolverRAT_Defense_Evasion_V1 {
+  strings:
+    $s1 = "Microsoft\\Windows Defender\\platform"
+    $s2 = "80"
+    $s3 = "sent without HTTP header"
+    $s4 = "0d3b44ba-dd0b-4942-880b-4267f183ce7c"
+    $s5 = "AmsiScanBuffer"
+    $s6 = "CryptImportKey"
+  condition:
+    uint16(0) == 0x5a4d and 2 of them
+}
+
+rule njRAT_V1 {
+  strings:
+    $s1 = "njRAT"
+    $s2 = "@nj8Q"
+    $s3 = "Copyright njq8 2013"
+    $s4 = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+    $s5 = "\\\\Start Menu\\\\Programs\\\\Startup"
+    $s6 = "RemoteDesktopToolStripMenuItem"
+    $s7 = "KeyloggerToolStripMenuItem"
+    $s8 = "GetPasswordsToolStripMenuItem"
+    $s9 = "cmd.exe /c ping"
+    $s10 = "netsh firewall"
+  condition:
+    uint16(0) == 0x5a4d and
+    2 of ($s1, $s2, $s3) and
+    1 of ($s4, $s5, $s6, $s7, $s8, $s9, $s10)
+}
+
+rule QuasarRAT_Persistence_C2_V1 {
+  strings:
+    $s1 = "4782"
+    $s2 = "50001"
+    $s3 = "DbgHelp.dll"
+    $s4 = "\\UsageLogs\\"
+    $s5 = ":Zone.Identifier"
+    $s6 = "Sat Jul 28 07:14:23 2063"
+  condition:
+    uint16(0) == 0x5a4d and any of them
+}
+
+rule Darkvision_RAT_Cryptography_V2 {
+  strings:
+    $s1 = "-----END RSA PRIVATE KEY-----"
+    $s2 = "NtRequestWaitReplyPort"
+    $s3 = "CoCreateInstance"
+    $s4 = "Windows Script Host"
+    $s5 = "svchost.exe"
+    $s6 = "ftp@example.com"
+  condition:
+    uint16(0) == 0x5a4d and any of them
+}
+"""
+
+# ============================================================
+# COMPILE RULES
+# ============================================================
+
+rules = yara.compile(source=YARA_RULES)
+
+# ============================================================
+# MAIN PROGRAM
+# ============================================================
+
+print("\n===============================")
+print("   Sahil's RAT IOC Detector")
+print("===============================\n")
+
+sample = input("Enter path of malware sample: ").strip()
+
+if not os.path.isfile(sample):
+    print("[ERROR] File not found.")
+    exit()
+
+print("\n[+] Scanning:", sample)
+print("---------------------------------------")
+
+matches = rules.match(sample)
+
+if not matches:
+    print("No RAT signatures matched.")
+    exit()
+
+print("\n[+] MATCHES FOUND:\n")
+
+# ============================================================
+# FINAL WORKING LOOP FOR YOUR YARA VERSION
+# ============================================================
+
+for m in matches:
+    print(f"=== RULE: {m.rule} ===")
+
+    if m.meta:
+        print("Meta:", m.meta)
+
+    # m.strings → list of StringMatch objects
+    for s in m.strings:
+        identifier = s.identifier
+
+        # s.instances → list of StringMatchInstance objects
+        for inst in s.instances:
+            offset = inst.offset
+            value = inst.matched_string   # ✔ THIS WORKS IN YOUR YARA VERSION
+
+            try:
+                decoded = value.decode("latin1", errors="ignore")
+            except:
+                decoded = str(value)
+
+            print(f"  [IOC] {identifier} @ {hex(offset)} = {decoded}")
+
+    print("---------------------------------------")
+
+print("\nScan complete!\n")

@@ -1,0 +1,30 @@
+rule njRAT_yara
+{
+    meta:
+        author = "Sahil Chavda"
+        description = "Detects core persistence in njRAT."
+        risk_level = "High"
+
+    strings:
+        $s_njrat_name   = "njRAT"
+        $s_nj8q_author  = "@nj8Q"
+        $s_copyright    = "Copyright njq8 2013"
+
+        $s_reg_run      = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+        $s_startup_path = "\\\\Start Menu\\\\Programs\\\\Startup"
+
+        $s_cap_desktop  = "RemoteDesktopToolStripMenuItem"
+        $s_cap_keylog   = "KeyloggerToolStripMenuItem"
+        $s_cap_pass     = "GetPasswordsToolStripMenuItem"
+
+        $s_cmd_del      = "cmd.exe /c ping"
+        $s_cmd_netsh    = "netsh firewall"
+
+
+    condition:
+        uint16(0) == 0x5a4d
+
+        and 2 of ($s_njrat_name, $s_nj8q_author, $s_copyright)
+
+        and 1 of ($s_reg_run, $s_startup_path, $s_cap_desktop, $s_cap_keylog, $s_cap_pass, $s_cmd_del, $s_cmd_netsh)
+}

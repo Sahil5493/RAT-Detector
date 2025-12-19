@@ -1,0 +1,28 @@
+rule Imminent_RAT_Process_Abuse_V1 {
+  meta:
+    description = "Signature for ImminentRAT"
+    author = "Sahil"
+    family = "ImminentRAT"
+    confidence = "LOW (Modified for Max Coverage/High FP Risk)" // CONFIDENCE LOWERED DUE TO 'ANY OF THEM' LOGIC
+
+  strings:
+    // IOC 1: Process Abuse Target
+    $s_msbuild_path = "v4.0.30319\\MSBuild.exe" wide ascii
+    
+    // IOC 2: Network Artifact
+    $s_c2_host = "wargvan.duckdns.org" ascii
+
+    // IOC 3: Network Artifact
+    $s_c2_port = "4785" ascii
+
+    // IOC 4: Decoy Name Artifact
+    $s_decoy_name = "Realtek Service Host" wide ascii
+
+    // IOC 5: Behavioral AP
+    $s_cmd_line = "GetCommandLineA" ascii
+
+  condition:
+    uint16(0) == 0x5a4d and
+    
+    any of ($s_msbuild_path, $s_c2_host, $s_c2_port, $s_decoy_name, $s_cmd_line)
+}

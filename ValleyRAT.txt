@@ -1,0 +1,25 @@
+rule ValleyRAT_Minimal_IOCs_V1
+{
+  meta
+    description = Detects ValleyRAT based on 1 strong IOC from each category
+    author = Sahil
+    family = ValleyRAT
+    confidence = High
+
+  strings
+     Category 1 Network IOC
+    $c2_ip = 108.187.7.15 ascii
+
+     Category 2 Packed Execution  Process Creation IOC
+    $packed_proc = packer_temp_4412_ ascii
+
+     Category 3 Malicious Dropped File
+    $drop_bgl = BGL.exe ascii wide
+
+     Category 4 Python MEI Loader Indicator (PyInstaller)
+    $py_mei = _MEI41882python311.dll ascii wide
+
+  condition
+    uint16(0) == 0x5a4d and
+    any of ($c2_ip, $packed_proc, $drop_bgl, $py_mei)
+}
